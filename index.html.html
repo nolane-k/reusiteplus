@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="RéussitePlus : outils gratuits pour organiser ses révisions, calculer ses moyennes et progresser à l'école.">
+  <title>RéussitePlus — Révise plus sereinement</title>
+  <style>
+    :root{--blue:#3157c8;--ink:#17213b;--muted:#667085;--bg:#f5f7ff;--card:#fff;--line:#e4e8f2;--gold:#ffdf91}
+    *{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+    header{background:#fff;border-bottom:1px solid var(--line);padding:16px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    .brand{font-weight:800;font-size:1.35rem;color:var(--blue)}nav a{margin-left:16px;color:var(--ink);text-decoration:none;font-weight:600}
+    main{max-width:1050px;margin:auto;padding:28px 18px}.hero{background:linear-gradient(120deg,#e9efff,#fff);padding:42px 28px;border-radius:22px;text-align:center}
+    h1{font-size:clamp(2rem,5vw,3rem);margin:0 0 10px}.hero p{max-width:650px;margin:0 auto 20px;color:var(--muted)}
+    .button{display:inline-block;background:var(--blue);color:white;padding:11px 17px;border-radius:10px;text-decoration:none;border:0;font-weight:700;cursor:pointer}
+    h2{margin:32px 0 14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}.card h3{margin:0 0 8px}.muted{color:var(--muted)}
+    label{display:block;font-weight:600;margin:10px 0 5px}input,textarea{width:100%;padding:11px;border:1px solid #cbd2e1;border-radius:9px;font:inherit}
+    .result{font-weight:700;color:var(--blue);margin-top:12px}.premium{background:#fff8e8;border:1px solid #f1d79c}
+    .price{font-size:2rem;font-weight:800;margin:8px 0}.tag{display:inline-block;background:var(--gold);padding:4px 9px;border-radius:99px;font-size:.8rem;font-weight:700}
+    footer{text-align:center;padding:26px;color:var(--muted);font-size:.9rem}
+  </style>
+</head>
+<body>
+<header><div class="brand">✦ RéussitePlus</div><nav><a href="#outils">Outils gratuits</a><a href="#premium">Premium</a></nav></header>
+<main>
+<section class="hero">
+  <h1>Révise mieux, avance à ton rythme.</h1>
+  <p>Des outils simples et gratuits pour organiser tes révisions, calculer tes moyennes et garder le cap toute l'année.</p>
+  <a class="button" href="#outils">Découvrir les outils</a>
+</section>
+<h2 id="outils">Les outils gratuits</h2>
+<section class="grid">
+  <article class="card">
+    <h3>🧮 Calculateur de moyenne</h3><p class="muted">Entre tes notes et leurs coefficients.</p>
+    <label for="notes">Notes (séparées par des virgules)</label><input id="notes" placeholder="Ex. 12, 15, 17" inputmode="decimal">
+    <label for="coeffs">Coefficients (facultatif, séparés par des virgules)</label><input id="coeffs" placeholder="Ex. 1, 2, 1" inputmode="decimal">
+    <button class="button" onclick="calc()">Calculer</button><div class="result" id="average" aria-live="polite"></div>
+  </article>
+  <article class="card">
+    <h3>⏱️ Minuteur de concentration</h3><p class="muted">Une session courte pour avancer sans distraction.</p>
+    <div class="price" id="timer">25:00</div>
+    <button class="button" onclick="startTimer()">Démarrer</button>
+    <button class="button" style="background:#667085" onclick="resetTimer()">Réinitialiser</button>
+  </article>
+  <article class="card">
+    <h3>📝 Ma liste de révision</h3><p class="muted">Note les tâches que tu veux faire.</p>
+    <label for="task">Nouvelle tâche</label><input id="task" placeholder="Ex. Relire le cours d'histoire">
+    <button class="button" onclick="addTask()">Ajouter</button><ul id="tasks"></ul>
+  </article>
+</section>
+<h2 id="premium">RéussitePlus Premium</h2>
+<section class="card premium">
+  <span class="tag">OFFRE PREMIUM</span>
+  <h3>Plus de ressources pour mieux t'organiser</h3>
+  <div class="price">0,99 € <span style="font-size:1rem;font-weight:500">/ mois</span></div>
+  <p>À terme : packs de fiches de révision, plannings imprimables et modèles de préparation aux examens.</p>
+  <p><strong>Abonnement bientôt disponible.</strong> Aucun paiement n'est activé sur cette page.</p>
+  <p class="muted">Les contenus Premium doivent être préparés avant toute vente. Les paiements et abonnements devront être mis en place par un parent ou responsable légal, avec des conditions claires et une possibilité de résiliation.</p>
+</section>
+</main>
+<footer>© 2026 RéussitePlus — Des outils pour apprendre avec méthode.</footer>
+<script>
+function calc(){
+ const ns=document.getElementById('notes').value.split(',').map(x=>Number(x.trim()));
+ const cs=document.getElementById('coeffs').value.trim();
+ const ws=cs?cs.split(',').map(x=>Number(x.trim())):ns.map(()=>1);
+ if(!ns.length||ns.some(x=>!Number.isFinite(x)||x<0||x>20)||ws.length!==ns.length||ws.some(x=>!Number.isFinite(x)||x<=0)){document.getElementById('average').textContent='Vérifie les notes (0 à 20) et les coefficients.';return;}
+ const total=ns.reduce((s,n,i)=>s+n*ws[i],0), weight=ws.reduce((a,b)=>a+b,0);
+ document.getElementById('average').textContent='Moyenne : '+(total/weight).toFixed(2)+'/20';
+}
+let remaining=1500, interval=null;
+function showTimer(){document.getElementById('timer').textContent=String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0')}
+function startTimer(){if(interval)return;interval=setInterval(()=>{remaining--;showTimer();if(remaining<=0){clearInterval(interval);interval=null;alert('Bravo, session terminée !');}},1000)}
+function resetTimer(){clearInterval(interval);interval=null;remaining=1500;showTimer()}
+function addTask(){const field=document.getElementById('task');const value=field.value.trim();if(!value)return;const li=document.createElement('li');li.textContent=value;li.title='Cliquer pour marquer comme terminé';li.style.cursor='pointer';li.onclick=()=>{li.style.textDecoration=li.style.textDecoration?'':'line-through'};document.getElementById('tasks').appendChild(li);field.value=''}
+</script>
+</body></html>
